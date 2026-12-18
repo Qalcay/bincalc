@@ -78,7 +78,7 @@ impl Calc {
         });
     }
 
-    fn input_row(&mut self, ui: &mut Context, cols: &[u32; 4]) {
+    fn input_row(&mut self, ui: &mut Context, cols: &[u32; 5]) {
         let source = self.source;
         ui.row(|ui| {
             cell(ui, vals::LABELS_WIDTH, "IN", vals::LABELS);
@@ -92,7 +92,7 @@ impl Calc {
         });
     }
 
-    fn op_row(&mut self, ui: &mut Context, cols: &[u32; 4], i: usize, ops: Ops) {
+    fn op_row(&mut self, ui: &mut Context, cols: &[u32; 5], i: usize, ops: Ops) {
         let mode = self.mode();
         let result = self.row_result(i, ops, mode);
         ui.row(|ui| {
@@ -187,13 +187,13 @@ impl Calc {
 
 }
 
-fn column_widths(total: u32) -> [u32; 4] {
+fn column_widths(total: u32) -> [u32; 5] {
     let inner = total.saturating_sub(vals::CHROME_WIDTH + vals::LABELS_WIDTH);
     let sum: u32 = vals::COLUMN_WEIGHTS.iter().sum();
     vals::COLUMN_WEIGHTS.map(|w| (inner * w / sum).max(vals::MIN_COLUMN_WIDTH))
 }
 
-fn header_row(ui: &mut Context, cols: &[u32; 4]) {
+fn header_row(ui: &mut Context, cols: &[u32; 5]) {
     ui.row(|ui| {
         cell(ui, vals::LABELS_WIDTH, "", vals::HEADER);
         for radix in Radix::EVERY {

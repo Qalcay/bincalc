@@ -99,30 +99,33 @@ impl CalcOutput {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Radix {
+    Binary, 
+    Octal, 
     Decimal, 
     Hexadecimal, 
-    Binary, 
 }
 
 impl Radix {
-    pub const EVERY: [Radix; 3] = [
+    pub const EVERY: [Radix; 4] = [
+        Radix::Binary, 
+        Radix::Octal, 
         Radix::Decimal, 
         Radix::Hexadecimal, 
-        Radix::Binary
     ];
     pub const fn base(self) -> u32 {
         match self {
+            Radix::Binary       => 2, 
+            Radix::Octal        => 8, 
             Radix::Decimal      => 10, 
             Radix::Hexadecimal  => 16, 
-            Radix::Binary       => 2, 
-            //Radix::Octisimal
         }
     }
     pub const fn label(self) -> &'static str {
         match self {
+            Radix::Binary       => "BIN",
+            Radix::Octal        => "OCT",
             Radix::Decimal      => "DEC", 
             Radix::Hexadecimal  => "HEX", 
-            Radix::Binary       => "BIN",
         }
     }
     pub const fn indexed(self) -> usize {
@@ -200,9 +203,10 @@ pub fn blanks(t: &str) -> bool {
 }
 pub fn rm_radix_pre(s: &str, radix: Radix) -> &str {
     let prefix = match radix {
-        Radix::Decimal => return s,  
-        Radix::Binary => "0b", 
-        Radix::Hexadecimal => "0x", 
+        Radix::Binary       => "0b", 
+        Radix::Octal        => "0o", 
+        Radix::Decimal      => return s,  
+        Radix::Hexadecimal  => "0x", 
     };
     match s.get(..2) {
         Some(p) if p.eq_ignore_ascii_case(prefix) => &s[2..], 
@@ -257,7 +261,7 @@ pub fn handle_parsing(t: &str, radix: Radix, mode: Module) -> CalcOutput {
                 infinite
             }
         }
-        Radix::Hexadecimal | Radix::Binary => {
+        Radix::Hexadecimal | Radix::Octal |Radix::Binary => {
             if mag <= masked as u128 {
                 CalcOutput::WorkingValue(mag as u64)
             } else {
@@ -269,9 +273,10 @@ pub fn handle_parsing(t: &str, radix: Radix, mode: Module) -> CalcOutput {
 
 pub fn handle_parsing_automatically(t: &str, mode: Module) -> CalcOutput {
     let t = t.trim();
-    let radix = match t.get(..2) {
-        Some(p) if p.eq_ignore_ascii_case("0x") => Radix::Hexadecimal, 
+    let radix = match t.get(..3) {
         Some(p) if p.eq_ignore_ascii_case("0b") => Radix::Binary, 
+        Some(p) if p.eq_ignore_ascii_case("0o") => Radix::Octal, 
+        Some(p) if p.eq_ignore_ascii_case("0x") => Radix::Hexadecimal, 
         _ => Radix::Decimal, 
     };
     handle_parsing(t, radix, mode)
@@ -280,9 +285,10 @@ pub fn handle_parsing_automatically(t: &str, mode: Module) -> CalcOutput {
 pub fn format(bits: u64, radix: Radix, mode: Module) -> String {
     let bits = bits & mode.bwidth.masking();
     match radix {
+        Radix::Binary       => group(&format!("{bits:b}"), 4),
+        Radix::Octal        => group(&format!("{bits:o}"), 4), 
         Radix::Decimal      => group(&mode.interpretor(bits).to_string(), 3), 
         Radix::Hexadecimal  => group(&format!("{bits:X}"), 4), 
-        Radix::Binary       => group(&format!("{bits:b}"), 4),
     }
 }
 

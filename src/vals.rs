@@ -18,7 +18,7 @@ pub const INFVAL: RGB = (248, 171, 99);
 pub const LABELS_WIDTH: u32 = 6;
 pub const CHROME_WIDTH: u32 = 4;
 
-pub const COLUMN_WEIGHTS: [u32; 4] = [3, 3, 5, 2];
+pub const COLUMN_WEIGHTS: [u32; 5] = [3, 3, 3, 3, 3];
 pub const MIN_COLUMN_WIDTH: u32 = 6; 
 
 pub const WRAP_MASK: &str = "\u{21BB} ";
